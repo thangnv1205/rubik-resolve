@@ -1,0 +1,10 @@
+{
+  "name": "Rubik 3×3 — Học & Giải CFOP",
+  "short_name": "Rubik 3×3",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14161a",
+  "theme_color": "#14161a",
+  "lang": "vi",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
