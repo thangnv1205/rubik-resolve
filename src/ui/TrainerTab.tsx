@@ -28,6 +28,7 @@ export function TrainerTab() {
   const [revealed, setRevealed] = useState(false);
   const [correct, setCorrect] = useStored<Record<string, number>>('rubik.trainer.ok', {});
   const [wrong, setWrong] = useStored<Record<string, number>>('rubik.trainer.fail', {});
+  const [notes, setNotes] = useStored<Record<string, string>>('rubik.notes', {});
   const [demo, setDemo] = useState<Demo | null>(null);
   const [, setLearned] = useLearned();
 
@@ -85,6 +86,13 @@ export function TrainerTab() {
             <div className="trainer-name">{c.name}</div>
             {revealed && <code className="trainer-alg">{c.alg}</code>}
             {c.hint && revealed && <div className="trainer-hint">{c.hint}</div>}
+            <textarea
+              className="trainer-notes"
+              placeholder="Ghi chú / alg phụ của bạn cho case này…"
+              value={notes[c.id] ?? ''}
+              onChange={(e) => setNotes((p) => ({ ...p, [c.id]: e.target.value }))}
+              rows={2}
+            />
 
             <div className="trainer-stats">
               {pct !== null ? (
