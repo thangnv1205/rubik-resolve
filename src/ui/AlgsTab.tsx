@@ -152,10 +152,13 @@ export function AlgsTab() {
       <section className="card lesson">
         <div className="seg-control">
           {groups.map((x) => {
-            const xids = getGroupIds(x.id);
+            const active = x.id === group;
+            const xids = active ? ids : [];
+            const len = active ? xids.length : (x.id === 'f2l' ? F2L.filter((a) => !a.hidden).length : x.id === 'oll' ? [...OLL_EDGES, ...OLL_CORNERS].filter((a) => !a.hidden).length : x.id === 'ollfull' ? OLL_FULL.length : x.id === 'pll' ? PLL_FULL.length : 0);
+            const doneCount = active ? xids.filter((id) => learned[id]).length : 0;
             return (
               <button key={x.id} className={group === x.id ? 'on' : ''} onClick={() => setGroup(x.id)}>
-                {x.title} <small>({xids.filter((id) => learned[id]).length}/{xids.length})</small>
+                {x.title} {active && <small>({doneCount}/{len})</small>}
               </button>
             );
           })}
