@@ -150,11 +150,29 @@ h3 { margin: 18px 0 8px; font-size: 1.05rem; }
 .alg-card.learned { border-left: 4px solid var(--ok); }
 .alg-pic { padding: 0; background: #2a2e36; border: none; border-radius: 8px; display: grid; place-items: center; height: 96px; }
 .alg-name { font-weight: 600; font-size: 0.95rem; }
+.alg-name-row { display: flex; align-items: center; gap: 6px; }
 .alg-text { display: block; color: var(--accent); font-size: 0.88rem; margin: 3px 0; cursor: pointer; line-height: 1.4; }
 .alg-hint { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+.mcc-score { font-size: 0.78rem; font-weight: 700; color: var(--ok); background: rgba(46,204,113,0.12); border-radius: 6px; padding: 1px 7px; font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
 .learned-toggle { grid-column: 1 / -1; font-size: 0.78rem; color: var(--muted); display: flex; gap: 6px; align-items: center; }
 .progress { height: 6px; background: var(--card2); border-radius: 99px; overflow: hidden; margin: 4px 0 10px; }
 .progress div { height: 100%; background: var(--ok); transition: width 0.3s; }
+
+/* ----- Reference case cards (F2L/OLL/PLL multi-alg) ----- */
+.ref-case-card { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; position: relative; }
+.ref-case-card.learned { border-left: 4px solid var(--ok); }
+.ref-case-head { display: grid; grid-template-columns: 96px 1fr; gap: 10px; cursor: pointer; align-items: start; }
+.ref-case-pic { background: #2a2e36; border-radius: 8px; display: grid; place-items: center; height: 96px; }
+.ref-case-pic img, .ref-case-pic canvas { display: block; }
+.ref-case-body { min-width: 0; }
+.ref-case-hint { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+.ref-case-slots, .ref-case-algs { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.ref-slot { margin-bottom: 8px; }
+.ref-slot-label { font-size: 0.75rem; font-weight: 700; color: var(--accent2); margin-bottom: 3px; }
+.ref-alg-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+.ref-alg-row:hover { background: var(--card); }
+.ref-alg-row.best { background: rgba(46,204,113,0.08); font-weight: 600; }
+.ref-alg-row code { font-family: ui-monospace, Menlo, monospace; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* ----- Timer ----- */
 .timer-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto 1fr; gap: 14px; }
@@ -200,8 +218,42 @@ h3 { margin: 18px 0 8px; font-size: 1.05rem; }
   .lesson-nav button { min-width: 170px; }
   .stats-card { grid-column: 1; grid-row: auto; }
   .demo-panel { position: sticky; top: 0; z-index: 5; }
-  .demo-panel .cube-holder { max-height: 34vh; }
+  .demo-panel .cube-holder { max-height: 24vh; }
+  .player.compact .cube-holder { max-height: 22vh; }
+  .cube-holder { max-height: 50vh; }
+  .demo-title { font-size: 0.88rem; }
+  .demo-alg { font-size: 0.8rem; }
   .brand small { display: none; }
-  .tabs button { padding: 6px 10px; font-size: 0.9rem; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .tabs button { padding: 6px 12px; font-size: 0.88rem; white-space: nowrap; flex-shrink: 0; }
   .topbar { position: static; }
+  .seg-control { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .seg-control button { min-width: max-content; flex: none; padding: 7px 10px; font-size: 0.82rem; }
+  .alg-grid { grid-template-columns: 1fr; gap: 8px; }
+  .alg-card, .ref-case-head { grid-template-columns: 72px 1fr; gap: 8px; }
+  .alg-pic, .ref-case-pic { height: 72px; }
+  .alg-pic img, .alg-pic canvas, .ref-case-pic img, .ref-case-pic canvas { width: 72px !important; height: 72px !important; }
+  .alg-name { font-size: 0.88rem; }
+  .alg-text { font-size: 0.82rem; }
+  .ref-case-card { padding: 6px; }
+  .ref-case-hint { font-size: 0.7rem; }
+  .ref-alg-row { font-size: 0.78rem; padding: 5px 6px; }
+  .ref-alg-row code { font-size: 0.75rem; }
+  .mcc-score { font-size: 0.7rem; padding: 1px 5px; }
+  .card { padding: 10px; }
+  .learned-toggle { font-size: 0.72rem; }
+}
+@media (max-width: 480px) {
+  .app { padding: 0 6px 24px; }
+  .topbar { padding: 8px 0; gap: 8px; }
+  .brand { font-size: 1rem; }
+  .logo { font-size: 1.2rem; }
+  .tabs button { padding: 5px 10px; font-size: 0.82rem; }
+  .card { padding: 8px; border-radius: 10px; }
+  .alg-card, .ref-case-head { grid-template-columns: 60px 1fr; gap: 6px; }
+  .alg-pic, .ref-case-pic { height: 60px; }
+  .alg-pic img, .alg-pic canvas, .ref-case-pic img, .ref-case-pic canvas { width: 60px !important; height: 60px !important; }
+  .scramble-text { font-size: 1rem; word-spacing: 2px; }
+  .timer-display { font-size: clamp(3rem, 18vw, 6rem); }
+  .controls button { min-width: 38px; padding: 6px 4px; font-size: 0.85rem; }
 }

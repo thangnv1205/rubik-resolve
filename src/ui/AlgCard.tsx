@@ -24,7 +24,10 @@ export function AlgCard({ alg, learned, onToggleLearned, onShow, active }: Props
         )}
       </button>
       <div className="alg-body">
-        <div className="alg-name">{alg.name}</div>
+        <div className="alg-name-row">
+          <div className="alg-name">{alg.name}</div>
+          <span className="mcc-score" title="MCC finger-trick score (càng thấp càng nhanh)">{alg.score.toFixed(1)}</span>
+        </div>
         <code className="alg-text" onClick={() => onShow(alg)}>{alg.alg}</code>
         {alg.hint && <div className="alg-hint">{alg.hint}</div>}
       </div>
