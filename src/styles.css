@@ -202,6 +202,24 @@ h3 { margin: 18px 0 8px; font-size: 1.05rem; }
 
 .ll-diagram { display: block; }
 
+/* ----- Trainer ----- */
+.trainer-case { display: flex; gap: 16px; align-items: flex-start; }
+.trainer-pic { flex-shrink: 0; background: #2a2e36; border-radius: 12px; display: grid; place-items: center; width: 128px; height: 128px; }
+.trainer-pic img, .trainer-pic canvas { display: block; }
+.trainer-info { flex: 1; min-width: 0; }
+.trainer-name { font-weight: 700; font-size: 1.1rem; margin-bottom: 6px; }
+.trainer-alg { display: block; color: var(--accent); font-size: 1rem; margin: 6px 0; font-family: ui-monospace, Menlo, monospace; }
+.trainer-hint { font-size: 0.85rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.trainer-stats { margin: 10px 0; display: flex; gap: 12px; align-items: center; }
+.t-ok { color: var(--ok); font-weight: 700; }
+.t-fail { color: var(--bad); font-weight: 700; }
+.t-pct { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+.trainer-actions { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+.t-btn-ok { background: rgba(46,204,113,0.15); border-color: var(--ok); color: var(--ok); }
+.t-btn-fail { background: rgba(255,90,90,0.15); border-color: var(--bad); color: var(--bad); }
+.trainer-nav { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.trainer-counter { font-size: 0.85rem; color: var(--muted); min-width: 50px; text-align: center; }
+
 /* ----- Responsive ----- */
 @media (max-width: 1180px) {
   .solve-layout { grid-template-columns: 320px minmax(0, 1fr); }
@@ -242,6 +260,11 @@ h3 { margin: 18px 0 8px; font-size: 1.05rem; }
   .mcc-score { font-size: 0.7rem; padding: 1px 5px; }
   .card { padding: 10px; }
   .learned-toggle { font-size: 0.72rem; }
+  .trainer-case { flex-direction: column; align-items: center; }
+  .trainer-pic { width: 96px; height: 96px; }
+  .trainer-pic img, .trainer-pic canvas { width: 96px !important; height: 96px !important; }
+  .trainer-name { font-size: 1rem; }
+  .trainer-alg { font-size: 0.9rem; }
 }
 @media (max-width: 480px) {
   .app { padding: 0 6px 24px; }
