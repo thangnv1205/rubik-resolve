@@ -15,6 +15,7 @@ interface Result {
 type Phase = 'idle' | 'inspect' | 'hold' | 'ready' | 'run';
 
 const HOLD_MS = 300;
+const SCRAMBLE_LEN: Record<string, number> = { easy: 12, medium: 20, hard: 25 };
 
 const NET_POS: Record<string, [number, number]> = { U: [1, 0], L: [0, 1], F: [1, 1], R: [2, 1], B: [3, 1], D: [1, 2] };
 
@@ -39,9 +40,10 @@ export function TimerTab({ onSolveScramble }: { onSolveScramble: (s: string) => 
   const [results, setResults] = useStored<Result[]>('rubik.results', []);
   const [useInspection, setUseInspection] = useStored('rubik.inspection', true);
   const [showProgress, setShowProgress] = useState(false);
+  const [difficulty, setDifficulty] = useStored<'easy' | 'medium' | 'hard'>('rubik.difficulty', 'medium');
   const trainerOk = useStored<Record<string, number>>('rubik.trainer.ok', {})[0];
   const trainerFail = useStored<Record<string, number>>('rubik.trainer.fail', {})[0];
-  const [scramble, setScramble] = useState(randomScrambleText);
+  const [scramble, setScramble] = useState(() => randomScrambleText(SCRAMBLE_LEN[difficulty]));
   const [phase, setPhase] = useState<Phase>('idle');
   const [display, setDisplay] = useState(0);
   const [inspectLeft, setInspectLeft] = useState(15);
@@ -59,7 +61,7 @@ export function TimerTab({ onSolveScramble }: { onSolveScramble: (s: string) => 
     setDisplay(ms);
     const penalty = pending.current;
     setResults((r) => [{ ms, scramble, at: Date.now(), ...(penalty ? { penalty } : {}) }, ...r].slice(0, 1000));
-    setScramble(randomScrambleText());
+    setScramble(randomScrambleText(SCRAMBLE_LEN[difficulty]));
     setPhase('idle');
   }, [scramble, setResults]);
 
@@ -142,9 +144,19 @@ export function TimerTab({ onSolveScramble }: { onSolveScramble: (s: string) => 
         <div className="scramble-text">{scramble}</div>
         <MiniNet scramble={scramble} />
         <div className="row">
-          <button onClick={() => setScramble(randomScrambleText())} disabled={phase !== 'idle'}>Xáo trộn khác</button>
+          <button onClick={() => setScramble(randomScrambleText(SCRAMBLE_LEN[difficulty]))} disabled={phase !== 'idle'}>Xáo trộn khác</button>
           <button onClick={() => onSolveScramble(scramble)} disabled={phase !== 'idle'}>Xem lời giải</button>
           <label className="small"><input type="checkbox" checked={useInspection} onChange={(e) => setUseInspection(e.target.checked)} /> 15 giây quan sát</label>
+        </div>
+        <div className="row">
+          <span className="muted small">Độ khó:</span>
+          <div className="seg-control diff-control">
+            {(['easy', 'medium', 'hard'] as const).map((d) => (
+              <button key={d} className={difficulty === d ? 'on' : ''} onClick={() => { setDifficulty(d); setScramble(randomScrambleText(SCRAMBLE_LEN[d])); }}>
+                {d === 'easy' ? '🟢 Dễ' : d === 'medium' ? '🟡 Trung bình' : '🔴 Khó'} <small>({SCRAMBLE_LEN[d]} bước)</small>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 

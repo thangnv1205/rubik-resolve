@@ -234,6 +234,8 @@ h3 { margin: 18px 0 8px; font-size: 1.05rem; }
 .progress-summary { border-top: 1px solid var(--line); padding-top: 8px; }
 .ps-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 0.82rem; }
 .ps-row b { font-variant-numeric: tabular-nums; }
+.diff-control { margin-left: 4px; }
+.diff-control button { padding: 4px 8px; font-size: 0.78rem; }
 
 /* ----- Responsive ----- */
 @media (max-width: 1180px) {
