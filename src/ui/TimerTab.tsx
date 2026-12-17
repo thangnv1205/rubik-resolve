@@ -3,6 +3,7 @@ import { SOLVED, applyMoves, FACES } from '../cube/cube';
 import { randomScrambleText } from '../cube/scramble';
 import { COLORS } from './CubeRenderer';
 import { useStored } from './storage';
+import { avgOf, value, fmt, dailyStats, trainerStats, dayKey } from './progress';
 
 interface Result {
   ms: number;
@@ -14,24 +15,6 @@ interface Result {
 type Phase = 'idle' | 'inspect' | 'hold' | 'ready' | 'run';
 
 const HOLD_MS = 300;
-const value = (r: Result) => (r.penalty === 'DNF' ? Infinity : r.ms + (r.penalty === '+2' ? 2000 : 0));
-
-export function fmt(ms: number): string {
-  if (!isFinite(ms)) return 'DNF';
-  const s = ms / 1000;
-  if (s < 60) return s.toFixed(2);
-  const m = Math.floor(s / 60);
-  return `${m}:${(s - m * 60).toFixed(2).padStart(5, '0')}`;
-}
-
-/** Trung bình kiểu WCA: bỏ tốt nhất và tệ nhất. */
-export function avgOf(results: Result[], n: number): number | null {
-  if (results.length < n) return null;
-  const v = results.slice(0, n).map(value).sort((a, b) => a - b);
-  const mid = v.slice(1, -1);
-  if (mid.some((x) => !isFinite(x))) return Infinity;
-  return mid.reduce((a, b) => a + b, 0) / mid.length;
-}
 
 const NET_POS: Record<string, [number, number]> = { U: [1, 0], L: [0, 1], F: [1, 1], R: [2, 1], B: [3, 1], D: [1, 2] };
 
@@ -55,6 +38,9 @@ function MiniNet({ scramble }: { scramble: string }) {
 export function TimerTab({ onSolveScramble }: { onSolveScramble: (s: string) => void }) {
   const [results, setResults] = useStored<Result[]>('rubik.results', []);
   const [useInspection, setUseInspection] = useStored('rubik.inspection', true);
+  const [showProgress, setShowProgress] = useState(false);
+  const trainerOk = useStored<Record<string, number>>('rubik.trainer.ok', {})[0];
+  const trainerFail = useStored<Record<string, number>>('rubik.trainer.fail', {})[0];
   const [scramble, setScramble] = useState(randomScrambleText);
   const [phase, setPhase] = useState<Phase>('idle');
   const [display, setDisplay] = useState(0);
@@ -184,6 +170,13 @@ export function TimerTab({ onSolveScramble }: { onSolveScramble: (s: string) => 
           <div><small>ao12</small><b>{ao12 !== null ? fmt(ao12) : '–'}</b></div>
           <div><small>Số lần</small><b>{results.length}</b></div>
         </div>
+
+        <button className="small-btn progress-toggle" onClick={() => setShowProgress(!showProgress)}>
+          {showProgress ? 'Ẩn tiến trình' : '📊 Xem tiến trình'}
+        </button>
+
+        {showProgress && <ProgressPanel results={results} ok={trainerOk} fail={trainerFail} />}
+
         <ol className="results">
           {results.slice(0, 50).map((r, i) => (
             <li key={r.at}>
@@ -200,6 +193,41 @@ export function TimerTab({ onSolveScramble }: { onSolveScramble: (s: string) => 
           <button className="small-btn" onClick={() => confirm('Xoá toàn bộ kết quả?') && setResults([])}>Xoá tất cả</button>
         )}
       </section>
+    </div>
+  );
+}
+
+function ProgressPanel({ results, ok, fail }: { results: Result[]; ok: Record<string, number>; fail: Record<string, number> }) {
+  const days = dailyStats(results);
+  const ts = trainerStats(ok, fail);
+  const maxCount = Math.max(...days.map((d) => d.count), 1);
+  const today = results.length ? dayKey(results[0].at) : '';
+
+  return (
+    <div className="progress-panel">
+      <h4>7 ngày gần nhất</h4>
+      <div className="bar-chart">
+        {days.map((d) => (
+          <div key={d.day} className="bar-col">
+            <div className="bar-wrap">
+              <div className="bar" style={{ height: `${(d.count / maxCount) * 100}%` }} title={`${d.count} solves`}>
+                {d.count > 0 && <span className="bar-label">{d.count}</span>}
+              </div>
+            </div>
+            <span className="bar-day">{d.day.slice(5)}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="progress-summary">
+        <div className="ps-row"><span>Hôm nay</span><b>{results.filter((r) => dayKey(r.at) === today).length} solves</b></div>
+        {ts.total > 0 && (
+          <div className="ps-row"><span>Trainer</span><b className="t-ok">✓ {ts.totalOk} / {ts.total} ({ts.pct}%)</b></div>
+        )}
+        {results.length > 0 && (
+          <div className="ps-row"><span>Tổng</span><b>{results.length} solves</b></div>
+        )}
+      </div>
     </div>
   );
 }
